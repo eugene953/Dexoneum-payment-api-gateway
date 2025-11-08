@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model Address {
+  id          Int       @id @default(autoincrement())
+  status      String    // "pending-activate", "available", "in-use"
+  address     String    @unique
+  usdtBalance Decimal   @default(0.0)
+  trxBalance  Decimal   @default(0.0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  keys        Json?     // encrypted keys
+}
+
+model Wallet {
+  id          Int       @id @default(autoincrement())
+  address     String    @unique
+  currency    String    // "TRX" or "USDT"
+  usdtBalance Decimal   @default(0.0)
+  trxBalance  Decimal   @default(0.0)
+}
+
+model Transaction {
+  id              Int       @id @default(autoincrement())
+  confirmations   Int       @default(0)
+  txHash          String?   @unique
+  amount          Decimal
+  type            String    // "deposit", "withdrawal", "transfer"
+  currency        String    // "USDT", "TRX"
+  sourceAddress   String
+  destinationAddress String
+  status          String    // "pending", "partially-paid", "complete"
+  orderId         String?   // optional
+  amountReceived  Decimal?  
+  extras          Json?
+  fees            Decimal?  
+}
